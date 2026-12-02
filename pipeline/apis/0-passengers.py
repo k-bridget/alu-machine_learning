@@ -1,12 +1,12 @@
 
 #!/usr/bin/env python3
-"""Find starships based on their passenger capacity."""
+"""Find starships that can carry a given number of passengers."""
 
 import requests
 
 
 def availableShips(passengerCount):
-    """Return ships that can carry at least passengerCount passengers."""
+    """Return a list of ships that can carry passengerCount passengers."""
 
     url = "https://swapi-api.alx-tools.com/api/starships/"
     ships = []
@@ -16,17 +16,12 @@ def availableShips(passengerCount):
         data = response.json()
 
         for ship in data["results"]:
-            passengers = ship["passengers"]
+            passengers = ship["passengers"].replace(",", "")
 
-            # Remove commas from large passenger numbers.
-            passengers = passengers.replace(",", "")
-
-            # Ignore unknown or non-numeric passenger capacities.
             if passengers.isdigit():
                 if int(passengers) >= passengerCount:
                     ships.append(ship["name"])
 
-        # Move to the next page.
         url = data["next"]
 
     return ships
