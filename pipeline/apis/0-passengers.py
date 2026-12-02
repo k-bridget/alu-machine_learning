@@ -1,31 +1,27 @@
-#!/usr/bin/env python3
-"""Module for fetching Star Wars starships based on passenger capacity."""
+
+#!/usr/bin/python3
+"""Find starships that can carry a given number of passengers."""
+
 import requests
 
 
 def availableShips(passengerCount):
-    """Returns a list of ships that can hold at least passengerCount passengers.
+    """Return names of ships that can carry passengerCount passengers."""
 
-    Args:
-        passengerCount (int): Minimum number of passengers the ship must hold.
-
-    Returns:
-        list: List of ship names meeting the criteria, or an empty list.
-    """
     url = "https://swapi-api.alx-tools.com/api/starships/"
     ships = []
 
     while url:
-        response = requests.get(url).json()
+        response = requests.get(url)
+        data = response.json()
 
-        for ship in response.get("results", []):
-            capacity = ship.get("passengers", "").replace(",", "")
-            try:
-                if int(capacity) >= passengerCount:
-                    ships.append(ship.get("name"))
-            except ValueError:
-                continue
+        for ship in data["results"]:
+            capacity = ship["passengers"]
 
-        url = response.get("next")
+            if capacity.isdigit() and int(capacity) >= passengerCount:
+                ships.append(ship["name"])
+
+        url = data["next"]
 
     return ships
+
