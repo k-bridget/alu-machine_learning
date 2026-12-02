@@ -1,28 +1,32 @@
+
 #!/usr/bin/env python3
-"""Module to retrieve the homeworld planets of sentient species from SWAPI."""
+"""Retrieve home planets of all sentient species."""
+
 import requests
 
 
 def sentientPlanets():
-    """Returns a list of names of home planets of all sentient species."""
+    """Return a list of home planet names for sentient species."""
+
     url = "https://swapi-api.alx-tools.com/api/species/"
     planets = []
 
     while url:
-        res = requests.get(url).json()
+        response = requests.get(url)
+        data = response.json()
 
-        for species in res.get("results", []):
-            classification = species.get("classification")
-            designation = species.get("designation")
+        for species in data["results"]:
+            if species["designation"].lower() == "sentient":
+                homeworld = species["homeworld"]
 
-            if classification == "sentient" or designation == "sentient":
-                homeworld = species.get("homeworld")
                 if homeworld:
-                    hw_res = requests.get(homeworld).json()
-                    planets.append(hw_res.get("name"))
+                    planet_response = requests.get(homeworld)
+                    planet = planet_response.json()
+                    planets.append(planet["name"])
                 else:
                     planets.append("unknown")
 
-        url = res.get("next")
+        url = data["next"]
 
     return planets
+

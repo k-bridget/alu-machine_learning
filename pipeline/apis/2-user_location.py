@@ -1,30 +1,29 @@
+
 #!/usr/bin/env python3
-"""Script that fetches and prints the location of a specific GitHub user."""
-import math
+"""Retrieve a GitHub user's location."""
+
 import sys
-import time
 import requests
+import time
+import math
 
 
-def get_user_location():
-    """Fetches user location from GitHub API handling errors and rate limits."""
-    if len(sys.argv) < 2:
-        return
-
+if __name__ == "__main__":
     url = sys.argv[1]
-    res = requests.get(url)
 
-    if res.status_code == 200:
-        data = res.json()
-        print(data.get('location'))
-    elif res.status_code == 404:
+    response = requests.get(url)
+
+    if response.status_code == 200:
+        user = response.json()
+        print(user.get("location"))
+
+    elif response.status_code == 404:
         print("Not found")
-    elif res.status_code == 403:
-        reset_time = int(res.headers.get('X-Ratelimit-Reset', 0))
-        now = int(time.time())
-        diff_minutes = math.ceil((reset_time - now) / 60)
-        print("Reset in {} min".format(diff_minutes))
 
+    elif response.status_code == 403:
+        reset_time = int(response.headers["X-RateLimit-Reset"])
+        current_time = time.time()
 
-if __name__ == '__main__':
-    get_user_location()
+        minutes = math.ceil((reset_time - current_time) / 60)
+        print("Reset in {} min".format(max(0, minutes)))
+
