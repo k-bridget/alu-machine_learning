@@ -1,1 +1,4 @@
-CREATE DATABASE IF NOT EXIST db_0;
+
+-- Create the database db_0 if it does not already exist.
+CREATE DATABASE IF NOT EXISTS db_0;
+
